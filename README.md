@@ -20,9 +20,9 @@ is counted as a move or turn.
 
 Other than that the only thing different from chess is that castling is not allowed.
 The goal is that,
-if you play chess this variant will be feel like chess on shrooms.
+if you play chess this variant should feel like chess on shrooms.
 
 ## Documentation
 
-- docs/rules.md
+- [Rulebook](docs/rules.md)
 
