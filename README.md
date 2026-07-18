@@ -25,4 +25,5 @@ if you play chess this variant should feel like chess on shrooms.
 ## Documentation
 
 - [Rulebook](docs/rules.md)
+- [Contribute](docs/contribute.md)
 
