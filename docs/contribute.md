@@ -5,7 +5,7 @@
 ```bash
 cd backend
 uv sync
-uv run uvicorn app.main:app --reload
+uv run uvicorn main:app --reload
 ```
 
 ## Frontend setup

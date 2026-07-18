@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.game.state import get_initial_game_state
+
 app = FastAPI()
 
 app.add_middleware(
@@ -12,7 +14,4 @@ app.add_middleware(
 
 @app.get("/state")
 def get_state():
-    return {
-        "turn": "white",
-        "pieces": []
-    }
+    return get_initial_game_state()
