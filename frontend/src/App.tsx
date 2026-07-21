@@ -1,3 +1,4 @@
+import Board from "./components/board"
 import { useEffect, useState } from 'react'
 
 function App() {
@@ -10,12 +11,23 @@ function App() {
 		.catch(console.error)
 	}, []);
 
+	if (!state) {
+		return <div>Loading ...</div>;
+	}
+
   return (
-    <div style={{ padding: "2em" }}>
+    <div
+			style={{
+				minHeight: "100vh",
+				display: "flex",
+				flexDirection: "column",
+				justifyContent: "center",
+				alignItems: "center",
+				gap: "1rem",
+			}}
+		>
 		<h1>Locale</h1>
-		<pre>
-			{JSON.stringify(state, null, 2)}
-		</pre>
+		<Board pieces={state.pieces} />
 		</div>
   );
 }
