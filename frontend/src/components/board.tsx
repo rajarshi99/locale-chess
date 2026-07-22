@@ -29,6 +29,7 @@ export default function Board({ pieces }: BoardProps) {
         const piece = pieces.find(
           (p) => p.row === row && p.col === col,
         );
+				const hasTile = piece !== undefined;
 
         return (
           <div
@@ -40,10 +41,9 @@ export default function Board({ pieces }: BoardProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor:
-                (row + col) % 2 === 0
-                  ? "#f0d9b5"
-                  : "#b58863",
+              backgroundColor: hasTile
+								? ((row + col) % 2 === 0 ? "#f0d9b5" : "#b58863")
+								: "black",
               fontSize: "32px",
             }}
           >
