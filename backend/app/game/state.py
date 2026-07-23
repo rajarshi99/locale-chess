@@ -49,6 +49,23 @@ patches = [
 
 directions = [ (0,1), (-1,1), (-1,0), (-1,-1), (0,-1), (1,-1), (1,0), (1,1)]
 
+piece_info_dict = {
+        "p": "bP",
+        "n": "bN",
+        "b": "bB",
+        "r": "bR",
+        "q": "bQ",
+        "k": "bK",
+        "P": "wP",
+        "N": "wN",
+        "B": "wB",
+        "R": "wR",
+        "Q": "wQ",
+        "K": "wK",
+        "#": "",
+        ".": None
+        }
+
 @dataclass
 class Tile:
     """
@@ -132,7 +149,9 @@ class State:
         return {
                 "turn": turn,
                 "center_square": eye.color,
-                "pieces": [{"type": "" if t.piece == "#" else t.piece, "row": r, "col": c} for (r,c), t in self.scene.items()]
+                "pieces": [{
+                    "type": piece_info_dict[t.piece], "row": r, "col": c
+                    } for (r,c), t in self.scene.items()]
                 }
 
 

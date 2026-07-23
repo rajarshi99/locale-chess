@@ -43,11 +43,22 @@ export default function Board({ pieces }: BoardProps) {
               justifyContent: "center",
               backgroundColor: hasTile
 								? ((row + col) % 2 === 0 ? "#f0d9b5" : "#b58863")
-								: "black",
+								: "transparent",
               fontSize: "32px",
             }}
           >
-            {piece?.type ?? ""}
+            {
+							piece?.type && (
+								<img
+								src={`/piece/spatial/${piece.type}.svg`}
+								alt={piece.type}
+								style={{
+									width: "70%",
+									height: "70%"
+								}}
+								/>
+							)
+						}
           </div>
         );
       })}
