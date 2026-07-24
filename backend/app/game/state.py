@@ -79,11 +79,10 @@ class State:
 
         return tiles
 
-    def get_scene(self):
-        turn = self.turn
-        eye = self.eye[turn]
+    def update_scene(self):
+        eye = self.eye[self.turn]
 
-        self.scene = {(2,2): eye}
+        self.scene = {(2,2): self.eye}
         for d,(dr,dc) in enumerate(directions):
             tile_id = eye.neigh[d]
             if tile_id > -1:
@@ -96,16 +95,21 @@ class State:
                         tile2 = self.tiles[tile_id2]
                         self.scene[(coord[0]+dr,coord[1]+dc)] = tile2
 
+        return self.scene
+
+    def get_scene(self, scene=None):
+        if scene is None:
+            scene = self.update_scene()
+
         return {
-                "turn": turn,
-                "center_square": eye.color,
+                "turn": self.turn,
+                "center_square": self.eye[self.turn].color,
                 "pieces": [{
                     "type": piece_info_dict[t.piece], "row": r, "col": c
-                    } for (r,c), t in self.scene.items()]
+                    } for (r,c), t in scene.items()]
                 }
 
 def get_initial_game_state():
     mp = Maps()
     map_name = random.choice(mp.get_map_names())
-    state = State(mp.get_map_dict(map_name))
-    return state.get_scene()
+    return State(mp.get_map_dict(map_name))

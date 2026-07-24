@@ -6,11 +6,20 @@ type Piece = {
   col: number;
 };
 
-type BoardProps = {
-  pieces: Piece[];
+type Highlighted = {
+	row: number;
+	col: number;
 };
 
-export default function Board({ pieces }: BoardProps) {
+type BoardProps = {
+  pieces: Piece[];
+	highlighted: Highlighted[];
+	onSquareClick: (row: number, col: number) => void;
+};
+
+export default function Board(
+	{ pieces, highlighted, onSquareClick }: BoardProps
+	) {
   const rows = 5;
   const cols = 5;
 
@@ -30,14 +39,19 @@ export default function Board({ pieces }: BoardProps) {
           (p) => p.row === row && p.col === col,
         );
 				const hasTile = piece !== undefined;
+				const isHighlighted = highlighted.some(
+					(h) => h.row === row && h.col === col
+				);
 
         return (
           <div
             key={`${row}-${col}`}
+						onClick={() => onSquareClick(row, col)}
             style={{
               width: "80px",
               height: "80px",
-              border: "1px solid black",
+              // border: "1px solid black", // Looks better without borders
+							boxShadow: isHighlighted ? "0 0 0 4px red inset" : "none",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -45,6 +59,7 @@ export default function Board({ pieces }: BoardProps) {
 								? ((row + col) % 2 === 0 ? "#f0d9b5" : "#b58863")
 								: "transparent",
               fontSize: "32px",
+							cursor: "pointer",
             }}
           >
             {

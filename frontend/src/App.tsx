@@ -1,8 +1,29 @@
 import Board from "./components/board"
 import { useEffect, useState } from 'react'
 
+
 function App() {
   const [state, setState] = useState<any>(null);
+
+	async function handleSquareClick(
+		row: number,
+		col: number,
+	) {
+		const response = await fetch(
+			"http://localhost:8000/click",
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ row, col }),
+			}
+		);
+
+		const scene = await response.json();
+
+		setState(scene);
+	}
 
 	useEffect(() => {
 		fetch("http://localhost:8000/state")
@@ -27,7 +48,11 @@ function App() {
 			}}
 		>
 		<h1>Locale</h1>
-		<Board pieces={state.pieces} />
+		<Board
+			pieces={state.pieces}
+			highlighted={state.highlighted ?? []}
+			onSquareClick={handleSquareClick}
+		/>
 		</div>
   );
 }
