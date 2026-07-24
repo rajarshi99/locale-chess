@@ -14,38 +14,10 @@ Symbols:
     k,q,r,b,n,p : black pieces
 """
 
+from app.game.maps import Maps
+from app.game.models import Tile
+
 import random
-from dataclasses import dataclass
-
-patch_1 = [
-        "...#rbr#...",
-        "##pn#k#np##",
-        "#p#ppqpp#p#",
-        "p##..p..##p",
-        "P##..P..##P",
-        "#P#PPQPP#P#",
-        "##PN#K#NP##",
-        "...#RBR#...",
-        "...##B##...",
-        ]
-
-patch_2 = [
-        "...##b##...",
-        "...#rbr#...",
-        "p##n#k#n##p",
-        "###ppqpp###",
-        "ppp..p..ppp",
-        "PPP..P..PPP",
-        "###PPQPP###",
-        "P##N#K#N##P",
-        "...#RBR#...",
-        "...##B##...",
-        ]
-
-patches = [
-        patch_1,
-        patch_2,
-        ]
 
 directions = [ (0,1), (-1,1), (-1,0), (-1,-1), (0,-1), (1,-1), (1,0), (1,1)]
 
@@ -66,37 +38,15 @@ piece_info_dict = {
         ".": None
         }
 
-@dataclass
-class Tile:
-    """
-    Single board tile.
-
-    piece:
-        Piece occupying this tile.
-        '#': empty tile
-        Any chess letter otherwise.
-
-    color:
-        "white" or "black"
-
-    neigh:
-        List of neighbor tile ids.
-        neigh[d] gives the tile id in direction d.
-        -1 means no neighbor exists.
-    """
-    piece: str
-    color: str
-    neigh: list[int]
-    # Only for inter_patch
-    row_id: int
-    col_id: int
-
 class State:
-    def __init__(self, patches, desc="grid", inter_patch=None):
+    def __init__(self, map_dict):
         self.color_list = ["black", "white"]
         self.turn = self.color_list[1]
 
-        if len(patches) == 1 and desc == "grid" and inter_patch is None:
+        patches = map_dict["patches"]
+        inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
+
+        if len(patches) == 1 and inter_patch_edge_list is None:
             self.tiles = self.get_tile_graph_from_patch(patches[0])
         else:
             print("Makeshift geometry loaded")
@@ -154,8 +104,8 @@ class State:
                     } for (r,c), t in self.scene.items()]
                 }
 
-
 def get_initial_game_state():
-    patch = random.choice(patches)
-    state = State([patch])
+    mp = Maps()
+    map_name = random.choice(mp.get_map_names())
+    state = State(mp.get_map_dict(map_name))
     return state.get_scene()
