@@ -15,11 +15,13 @@ Symbols:
 """
 
 from app.game.maps import Maps
+
 from app.game.models import Tile
+from app.game.models import directions
+
+from app.game.rules import legal_moves
 
 import random
-
-directions = [ (0,1), (-1,1), (-1,0), (-1,-1), (0,-1), (1,-1), (1,0), (1,1)]
 
 piece_info_dict = {
         "p": "bP",
@@ -42,6 +44,9 @@ class State:
     def __init__(self, map_dict):
         self.color_list = ["black", "white"]
         self.turn = self.color_list[1]
+        self.moves = []
+        self.captured = []
+        self.last_capture_tile_id = None
 
         patches = map_dict["patches"]
         inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
@@ -52,12 +57,14 @@ class State:
             print("Makeshift geometry loaded")
             self.tiles = self.get_tile_graph_from_patch(patches[0])
 
-        self.eye = {}
-        for tile in self.tiles:
+        self.eye_ids = {}
+        for tile_id, tile in enumerate(self.tiles):
             if tile.piece == "q":
-                self.eye["black"] = tile
+                self.eye_ids["black"] = tile_id
             elif tile.piece == "Q":
-                self.eye["white"] = tile
+                self.eye_ids["white"] = tile_id
+
+        self.update_scene()
 
     def get_tile_graph_from_patch(self, patch):
         tiles = []
@@ -80,34 +87,66 @@ class State:
         return tiles
 
     def update_scene(self):
-        eye = self.eye[self.turn]
+        eye_tile_id = self.eye_ids[self.turn]
+        self.eye_tile = self.tiles[eye_tile_id]
 
-        self.scene = {(2,2): self.eye}
+        self.scene = {(2,2): eye_tile_id}
         for d,(dr,dc) in enumerate(directions):
-            tile_id = eye.neigh[d]
+            tile_id = self.eye_tile.neigh[d]
             if tile_id > -1:
                 tile = self.tiles[tile_id]
                 coord = (2+dr,2+dc)
-                self.scene[coord] = tile
+                self.scene[coord] = tile_id
                 for d,(dr,dc) in enumerate(directions):
                     tile_id2 = tile.neigh[d]
                     if tile_id2 > -1:
-                        tile2 = self.tiles[tile_id2]
-                        self.scene[(coord[0]+dr,coord[1]+dc)] = tile2
+                        self.scene[(coord[0]+dr,coord[1]+dc)] = tile_id2
 
-        return self.scene
-
-    def get_scene(self, scene=None):
-        if scene is None:
-            scene = self.update_scene()
-
+    def get_scene(self):
         return {
                 "turn": self.turn,
-                "center_square": self.eye[self.turn].color,
-                "pieces": [{
-                    "type": piece_info_dict[t.piece], "row": r, "col": c
-                    } for (r,c), t in scene.items()]
+                "center_square": self.eye_tile.color,
+                "pieces": [
+                        { "type": piece_info_dict[self.tiles[t_id].piece], "row": r, "col": c }
+                        for (r,c), t_id in self.scene.items()
+                    ]
                 }
+
+    def move(self, coord2):
+        if len(self.moves) == 0:
+            self.moves = legal_moves(coord2, self)
+            return
+
+        coord1 = self.moves[0]
+        if coord1 == coord2:
+            self.moves = []
+            return
+
+        if coord2 not in self.moves:
+            self.moves = []
+            return
+
+        tile1_id = self.scene[coord1]
+        tile2_id = self.scene[coord2]
+
+        # Move the eye with the piece
+        if self.eye_ids[self.turn] == tile1_id:
+            self.eye_ids[self.turn] = tile2_id
+
+        tile1 = self.tiles[tile1_id]
+        tile2 = self.tiles[tile2_id]
+
+        captive = tile2.piece
+        if captive != "#":
+            self.captured.append(tile2.piece)
+            self.last_capture_tile_id = tile2_id
+
+        tile2.piece = tile1.piece
+        tile1.piece = "#"
+
+        self.moves = []
+        self.turn = self.color_list[0] if self.turn == self.color_list[1] else self.color_list[1]
+        self.update_scene()
 
 def get_initial_game_state():
     mp = Maps()
