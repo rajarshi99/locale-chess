@@ -51,6 +51,7 @@ function App() {
 		<Board
 			pieces={state.pieces}
 			highlighted={state.highlighted ?? []}
+			centerSquare={state.center_square}
 			onSquareClick={handleSquareClick}
 		/>
 		</div>

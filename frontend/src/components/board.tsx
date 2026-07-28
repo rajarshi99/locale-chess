@@ -14,11 +14,12 @@ type Highlighted = {
 type BoardProps = {
   pieces: Piece[];
 	highlighted: Highlighted[];
+	centerSquare: string;
 	onSquareClick: (row: number, col: number) => void;
 };
 
 export default function Board(
-	{ pieces, highlighted, onSquareClick }: BoardProps
+	{ pieces, highlighted, centerSquare, onSquareClick }: BoardProps
 	) {
   const rows = 5;
   const cols = 5;
@@ -42,6 +43,9 @@ export default function Board(
 				const isHighlighted = highlighted.some(
 					(h) => h.row === row && h.col === col
 				);
+				const parity = (row + col) % 2;
+				const tileColor = centerSquare === "black" ?
+					(parity === 0 ? "black" : "white") : (parity === 0 ? "white" : "black");
 
         return (
           <div
@@ -56,7 +60,7 @@ export default function Board(
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: hasTile
-								? ((row + col) % 2 === 0 ? "#f0d9b5" : "#b58863")
+								? (tileColor === "white" ? "#f0d9b5" : "#b58863")
 								: "transparent",
               fontSize: "32px",
 							cursor: "pointer",
