@@ -69,6 +69,17 @@ def bishop_moves(coord, state):
             is_empty = nbr_tile.piece == "#"
     return coords
 
+def knight_moves(coord, state):
+    coords = [coord]
+    for x_val,y_val in zip([2, 1], [1, 2]):
+        for x_sign in [1, -1]:
+            for y_sign in [1, -1]:
+                new_coord = (coord[0] + x_sign*x_val, coord[1] + y_sign*y_val)
+                new_tile = state.get_tile(new_coord)
+                if is_available(new_tile, state):
+                    coords.append(new_coord)
+    return coords
+
 def legal_moves(coord, state):
     # Placeholder for legal moves
     tile = state.get_tile(coord)
@@ -91,6 +102,8 @@ def legal_moves(coord, state):
         return rook_moves(coord, state)
     elif tile.piece.lower() == "b":
         return bishop_moves(coord, state)
+    elif tile.piece.lower() == "n":
+        return knight_moves(coord, state)
     else:
         # Placeholder will add other pieve moves soon
         return king_moves(coord, state)
