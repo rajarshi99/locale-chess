@@ -86,6 +86,11 @@ class State:
 
         return tiles
 
+    def add_coord_tileid(self, coord, tileid):
+        if self.turn == "black":
+            coord = (4 - coord[0], 4 - coord[1])
+        self.scene[coord] = tileid 
+
     def update_scene(self):
         eye_tile_id = self.eye_ids[self.turn]
         self.eye_tile = self.tiles[eye_tile_id]
@@ -96,11 +101,11 @@ class State:
             if tile_id > -1:
                 tile = self.tiles[tile_id]
                 coord = (2+dr,2+dc)
-                self.scene[coord] = tile_id
+                self.add_coord_tileid(coord, tile_id)
                 for d,(dr,dc) in enumerate(directions):
                     tile_id2 = tile.neigh[d]
                     if tile_id2 > -1:
-                        self.scene[(coord[0]+dr,coord[1]+dc)] = tile_id2
+                        self.add_coord_tileid((coord[0]+dr,coord[1]+dc), tile_id2)
 
     def get_scene(self):
         return {
