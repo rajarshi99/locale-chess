@@ -112,6 +112,11 @@ class State:
                     ]
                 }
 
+    def get_tile(self, coord):
+        if coord in self.scene:
+            return self.tiles[self.scene[coord]]
+        return None
+
     def move(self, coord2):
         if len(self.moves) == 0:
             self.moves = legal_moves(coord2, self)

@@ -30,6 +30,8 @@ def get_state():
 def click(req: ClickRequest):
     global state
     coord = (req.row, req.col)
+    if state is None:
+        state = get_initial_game_state()
 
     state.move(coord)
     scene = state.get_scene()
