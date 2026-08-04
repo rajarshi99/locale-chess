@@ -146,16 +146,28 @@ class State:
         tile1 = self.tiles[tile1_id]
         tile2 = self.tiles[tile2_id]
 
+        opp_color = self.color_list[0] if self.turn == self.color_list[1] \
+                else self.color_list[1]
         captive = tile2.piece
         if captive != "#":
+            # Handle captured piece
             self.captured.append(tile2.piece)
             self.last_capture_tile_id = tile2_id
+
+            # Move eye to King in case of eye capture
+            if self.eye_ids[opp_color] == tile2_id:
+                opp_king = "K" if opp_color is "white" \
+                        else "k"
+                for tile_id, tile in enumerate(self.tiles):
+                    if tile.piece == opp_king:
+                        self.eye_ids[opp_color] = tile_id
+                        break
 
         tile2.piece = tile1.piece
         tile1.piece = "#"
 
         self.moves = []
-        self.turn = self.color_list[0] if self.turn == self.color_list[1] else self.color_list[1]
+        self.turn = opp_color
         self.update_scene()
 
 def get_initial_game_state():
