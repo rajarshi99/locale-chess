@@ -1,3 +1,5 @@
+from inspect import Traceback
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -38,8 +40,6 @@ def click(req: ClickRequest):
     scene["highlighted"] = [
             {"row":r, "col":c} for (r,c) in state.moves
             ]
-    if checkmate(state):
-        for piece in scene["pieces"]:
-            piece["type"] = state.turn[0]
+    scene["game_over"] = checkmate(state)
 
     return scene
