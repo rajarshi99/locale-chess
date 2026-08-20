@@ -126,16 +126,12 @@ class State:
         return None
 
     def move(self, coord2):
-        if len(self.moves) == 0:
+        if coord2 not in self.moves:
             self.moves = legal_moves(coord2, self)
             return
 
         coord1 = self.moves[0]
         if coord1 == coord2:
-            self.moves = []
-            return
-
-        if coord2 not in self.moves:
             self.moves = []
             return
 
