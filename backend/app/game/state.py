@@ -48,6 +48,9 @@ class State:
         self.captured = []
         self.last_capture_tile_id = None
 
+        self.moved_pawn_tile_ids = set()
+        self.en_pass_route = None
+
         patches = map_dict["patches"]
         inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
 
@@ -148,8 +151,7 @@ class State:
 
         opp_color = self.color_list[0] if self.turn == self.color_list[1] \
                 else self.color_list[1]
-        captive = tile2.piece
-        if captive != "#":
+        if tile2.piece != "#":
             # Handle captured piece
             self.captured.append(tile2.piece)
             self.last_capture_tile_id = tile2_id
@@ -163,8 +165,27 @@ class State:
                         self.eye_ids[opp_color] = tile_id
                         break
 
-        tile2.piece = tile1.piece
-        tile1.piece = "#"
+            tile2.piece = "#"
+
+        prev_en_pass_route = self.en_pass_route
+        self.en_pass_route = None
+        if prev_en_pass_route is not None:
+            if tile1.piece.lower() == "p" and tile2_id == prev_en_pass_route[0]:
+                # En-pass capture condition
+                self.captured.append(tile2.piece)
+                self.last_capture_tile_id = tile2_id
+                self.tiles[prev_en_pass_route[1]].piece = "#"
+
+        if tile1.piece.lower() == "p":
+            # Handle pawn state
+            self.moved_pawn_tile_ids.discard(tile1_id)
+            self.moved_pawn_tile_ids.add(tile2_id)
+            if tile2_id not in tile1.neigh:
+                # Two step pawn move
+                up_dir = 2 if self.turn == "white" else 6
+                self.en_pass_route = (tile1.neigh[up_dir], tile2_id)
+
+        tile1.piece, tile2.piece = tile2.piece, tile1.piece
 
         self.moves = []
         self.turn = opp_color

@@ -80,6 +80,38 @@ def knight_moves(coord, state):
                     coords.append(new_coord)
     return coords
 
+def pawn_moves(coord, state):
+    coords = [coord]
+    tile_id = state.scene[coord]
+    tile = state.get_tile(tile_id)
+
+    capture_coords = [(coord[0] - 1, coord[1] + 1), (coord[0] - 1, coord[1] - 1)]
+    if state.turn == "white":
+        opp_pieces = "kqrbnp"
+    else:
+        opp_pieces = "KQRBNP"
+
+    for capture_coord in capture_coords:
+        nbr_tile = state.get_tile(capture_coord)
+        if nbr_tile is None:
+            continue
+        if nbr_tile.piece in opp_pieces:
+            coords.append(capture_coord)
+        elif state.en_pass_route is not None and state.en_pass_route[0] == state.scene[capture_coord]:
+            coords.append(capture_coord)
+
+    num_forward = 1 if tile_id in state.moved_pawn_tile_ids else 2
+    nbr_coord = coord
+    for _ in range(num_forward):
+        nbr_coord = (nbr_coord[0]-1, nbr_coord[1])
+        nbr_tile = state.get_tile(nbr_coord)
+        if nbr_tile is not None and nbr_tile.piece == "#":
+            coords.append(nbr_coord)
+        else:
+            break
+
+    return coords
+
 def legal_moves(coord, state):
     # Placeholder for legal moves
     tile = state.get_tile(coord)
@@ -104,9 +136,8 @@ def legal_moves(coord, state):
         return bishop_moves(coord, state)
     elif tile.piece.lower() == "n":
         return knight_moves(coord, state)
-    else:
-        # Placeholder will add other pieve moves soon
-        return king_moves(coord, state)
+    elif tile.piece.lower() == "p":
+        return pawn_moves(coord, state)
 
 def checkmate(state):
     # Placeholder for checkmate
