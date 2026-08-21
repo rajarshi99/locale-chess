@@ -4,7 +4,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.game.rules import checkmate
 from app.game.state import get_initial_game_state
 
 state = None
@@ -40,6 +39,6 @@ def click(req: ClickRequest):
     scene["highlighted"] = [
             {"row":r, "col":c} for (r,c) in state.moves
             ]
-    scene["game_over"] = checkmate(state)
+    scene["game_over"] = state.game_over
 
     return scene

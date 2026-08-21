@@ -14,14 +14,18 @@ Symbols:
     k,q,r,b,n,p : black pieces
 """
 
+from pydantic import validate_call_decorator
+
 from app.game.maps import Maps
 
 from app.game.models import Tile
 from app.game.models import directions
 
-from app.game.rules import legal_moves
+from app.game.rules import raw_moves
+from app.game.rules import is_check
 
 import random
+from copy import deepcopy
 
 piece_info_dict = {
         "p": "bP",
@@ -42,6 +46,7 @@ piece_info_dict = {
 
 class State:
     def __init__(self, map_dict):
+        self.game_over = False
         self.color_list = ["black", "white"]
         self.turn = self.color_list[1]
         self.moves = []
@@ -125,9 +130,23 @@ class State:
             return self.tiles[self.scene[coord]]
         return None
 
-    def move(self, coord2):
+    def move_eye2king(self, king_color):
+        opp_king = "K" if king_color == "white" else "k"
+        for tile_id, tile in enumerate(self.tiles):
+            if tile.piece == opp_king:
+                self.eye_ids[king_color] = tile_id
+                break
+
+    def move(self, coord2, validate=True):
         if coord2 not in self.moves:
-            self.moves = legal_moves(coord2, self)
+            self.moves = [coord2]
+            candidate_moves = raw_moves(coord2, self)
+            for coord3 in candidate_moves[1:]:
+                state = deepcopy(self)
+                state.moves = candidate_moves
+                state.move(coord3, validate=False)
+                if not is_check(state, self.turn):
+                    self.moves.append(coord3)
             return
 
         coord1 = self.moves[0]
@@ -154,11 +173,7 @@ class State:
 
             # Move eye to King in case of eye capture
             if self.eye_ids[opp_color] == tile2_id:
-                opp_king = "K" if opp_color == "white" else "k"
-                for tile_id, tile in enumerate(self.tiles):
-                    if tile.piece == opp_king:
-                        self.eye_ids[opp_color] = tile_id
-                        break
+                self.move_eye2king(opp_color)
 
             tile2.piece = "#"
 
@@ -182,9 +197,40 @@ class State:
 
         tile1.piece, tile2.piece = tile2.piece, tile1.piece
 
+        self.update_scene()
+        pot_checkmate = False
+        if is_check(self, opp_color):
+            self.move_eye2king(opp_color)
+            pot_checkmate = True
+
         self.moves = []
         self.turn = opp_color
         self.update_scene()
+
+        if validate:
+            pot_stalemate = True
+            for coord2 in self.scene:
+                self.moves = [coord2]
+                candidate_moves = raw_moves(coord2, self)
+                for coord3 in candidate_moves[1:]:
+                    state = deepcopy(self)
+                    state.moves = candidate_moves
+                    state.move(coord3, validate=False)
+                    if not is_check(state, self.turn):
+                        pot_stalemate = False
+                        break
+            self.moves = []
+            pot_stalemate = False
+
+            if pot_checkmate and pot_stalemate:
+                if self.turn == "white":
+                    self.game_over = "Black wins by checkmate"
+                else:
+                    self.game_over = "White wins by checkmate"
+            elif pot_stalemate:
+                self.game_over = "Game draws by stalemate"
+
+            print(self.game_over)
 
 def get_initial_game_state():
     mp = Maps()

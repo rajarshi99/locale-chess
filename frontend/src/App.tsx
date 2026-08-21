@@ -129,7 +129,7 @@ function App() {
 			}}
 			>
 
-			<h2> Game Over </h2>
+			<h2> {state.game_over} </h2>
 
 			<button
 				style={{

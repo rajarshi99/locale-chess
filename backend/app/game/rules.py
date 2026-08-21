@@ -1,9 +1,5 @@
 from app.game.models import directions
 
-def is_pin(coord, state):
-    # Placeholder for pin condition
-    return False
-
 def is_available(nbr_tile, state):
     if nbr_tile is None:
         return False
@@ -112,7 +108,7 @@ def pawn_moves(coord, state):
 
     return coords
 
-def legal_moves(coord, state):
+def raw_moves(coord, state):
     # Placeholder for legal moves
     tile = state.get_tile(coord)
     if tile is None:
@@ -122,8 +118,6 @@ def legal_moves(coord, state):
     if state.turn == "white" and tile.piece.islower():
         return []
     if state.turn == "black" and tile.piece.isupper():
-        return []
-    if is_pin(coord, state):
         return []
 
     if tile.piece.lower() == "k":
@@ -138,10 +132,34 @@ def legal_moves(coord, state):
         return knight_moves(coord, state)
     elif tile.piece.lower() == "p":
         return pawn_moves(coord, state)
+    return []
 
-def checkmate(state):
-    # Placeholder for checkmate
-    # Checkmate if king is gone! Lol
-    king = "K" if state.turn == "white" else "k"
-    return len(state.captured) > 0 and state.captured[-1] == king
+def is_check(state, king_color):
+    king = "K"
+    checkers = "kqrbnp"
+    if king_color == "black":
+        checkers = checkers.upper()
+        king = king.lower()
 
+    king_coord = None
+    for coord in state.scene:
+        if state.get_tile(coord).piece == king:
+            king_coord = coord
+            break
+    if king_coord is None:
+        return False
+
+    # Pawn checks
+    for col_dir in [-1,1]:
+        coord = (king_coord[0] + 1, king_coord[1] + col_dir)
+        tile = state.get_tile(coord)
+        if tile is not None and tile.piece == checkers[-1]:
+            return True
+
+    # Other checks
+    for coord in state.scene:
+        pot_checker = state.get_tile(coord).piece
+        if pot_checker in checkers[:-1] and king_coord in raw_moves(coord, state):
+            return True
+
+    return False
