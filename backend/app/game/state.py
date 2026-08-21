@@ -154,8 +154,7 @@ class State:
 
             # Move eye to King in case of eye capture
             if self.eye_ids[opp_color] == tile2_id:
-                opp_king = "K" if opp_color is "white" \
-                        else "k"
+                opp_king = "K" if opp_color == "white" else "k"
                 for tile_id, tile in enumerate(self.tiles):
                     if tile.piece == opp_king:
                         self.eye_ids[opp_color] = tile_id
