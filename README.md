@@ -27,3 +27,9 @@ if you play chess this variant should feel like chess on shrooms.
 - [Rulebook](docs/rules.md)
 - [Contribute](docs/contribute.md)
 
+## TODO
+
+1. Shift gameplay from `main.py` to `game.py`
+1. Arrow keys to navigate history
+1. Solo Puzzling: Tutorial 
+1. Publish first version
