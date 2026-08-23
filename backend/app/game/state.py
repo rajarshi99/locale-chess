@@ -167,6 +167,17 @@ class State:
         opp_color = self.color_list[0] if self.turn == self.color_list[1] \
                 else self.color_list[1]
         if tile2.piece != "#":
+            pieces = "kqrbnp"
+            if self.turn == "white":
+                pieces = pieces.upper()
+            if tile1.piece in pieces and tile2.piece in pieces:
+                # Handle eye move
+                self.eye_ids[self.turn] = tile2_id
+                self.moves = []
+                self.turn = opp_color
+                self.update_scene()
+                return
+
             # Handle captured piece
             self.captured.append(tile2.piece)
             self.last_capture_tile_id = tile2_id

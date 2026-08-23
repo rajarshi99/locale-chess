@@ -18,6 +18,16 @@ def king_moves(coord, state):
         nbr_tile = state.get_tile(nbr_coord)
         if is_available(nbr_tile, state):
             coords.append(nbr_coord)
+
+    if coord == (2,2): # Eye at King
+        my_pieces = "qrbnp"
+        if state.turn == "white":
+            my_pieces = my_pieces.upper()
+        for c in state.scene:
+            tile = state.get_tile(c)
+            if tile.piece in my_pieces:
+                coords.append(c)
+
     return coords
 
 def queen_moves(coord, state):
