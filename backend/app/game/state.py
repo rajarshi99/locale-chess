@@ -220,7 +220,6 @@ class State:
                         pot_stalemate = False
                         break
             self.moves = []
-            pot_stalemate = False
 
             if pot_checkmate and pot_stalemate:
                 if self.turn == "white":
@@ -229,8 +228,6 @@ class State:
                     self.game_over = "White wins by checkmate"
             elif pot_stalemate:
                 self.game_over = "Game draws by stalemate"
-
-            print(self.game_over)
 
 def get_initial_game_state():
     mp = Maps()
