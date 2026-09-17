@@ -57,8 +57,8 @@ function App() {
 		<div
 		style={{
 			position: "relative",
-			width: "400px",
-			height: "400px",
+			width: "560px",
+			height: "560px",
 		}}
 		>
 

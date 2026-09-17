@@ -21,8 +21,8 @@ type BoardProps = {
 export default function Board(
 	{ pieces, highlighted, centerSquare, onSquareClick }: BoardProps
 	) {
-  const rows = 5;
-  const cols = 5;
+  const rows = 7;
+  const cols = 7;
 
   return (
     <div

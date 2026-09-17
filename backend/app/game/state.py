@@ -94,26 +94,29 @@ class State:
 
         return tiles
 
-    def add_coord_tileid(self, coord, tileid):
-        if self.turn == "black":
-            coord = (4 - coord[0], 4 - coord[1])
-        self.scene[coord] = tileid 
-
     def update_scene(self):
+        nhops = 4
         eye_tile_id = self.eye_ids[self.turn]
         self.eye_tile = self.tiles[eye_tile_id]
 
-        self.scene = {(2,2): eye_tile_id}
-        for d,(dr,dc) in enumerate(directions):
-            tile_id = self.eye_tile.neigh[d]
-            if tile_id > -1:
-                tile = self.tiles[tile_id]
-                coord = (2+dr,2+dc)
-                self.add_coord_tileid(coord, tile_id)
-                for d,(dr,dc) in enumerate(directions):
-                    tile_id2 = tile.neigh[d]
-                    if tile_id2 > -1:
-                        self.add_coord_tileid((coord[0]+dr,coord[1]+dc), tile_id2)
+        self.scene = {}
+        def add2list(coord, tile_id, n):
+            if n < 1:
+                print("Num items", len(list(self.scene.items())))
+                return
+
+            if self.turn == "black":
+                self.scene[(2*nhops-coord[0]-2, 2*nhops-coord[1]-2)] = tile_id
+            else:
+                self.scene[coord] = tile_id
+
+            for d,(dr,dc) in enumerate(directions):
+                tile_nbr_id = self.tiles[tile_id].neigh[d]
+                if tile_nbr_id > -1:
+                    coord_nbr = (coord[0]+dr,coord[1]+dc)
+                    add2list(coord_nbr, tile_nbr_id, n-1)
+
+        add2list((nhops-1,nhops-1), eye_tile_id, nhops)
 
     def get_scene(self):
         return {
