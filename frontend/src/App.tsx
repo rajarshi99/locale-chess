@@ -11,7 +11,7 @@ function App() {
 		col: number,
 	) {
 		const response = await fetch(
-			"http://localhost:8000/click",
+			"/click",
 			{
 				method: "POST",
 				headers: {
@@ -27,7 +27,7 @@ function App() {
 	}
 
 	function loadInitialState() {
-		fetch("http://localhost:8000/state")
+		fetch("/state")
 		.then((response) => response.json())
 		.then(setState)
 		.catch(console.error)
