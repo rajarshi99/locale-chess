@@ -1,29 +1,21 @@
-import os
-
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.game.state import get_initial_game_state
 
 state = None
 
-# --- Static Frontend Serving ---
-frontend_dist = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-if os.path.exists(frontend_dist):
-    assets_dir = os.path.join(frontend_dist, "assets")
-    if os.path.exists(assets_dir):
-        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
-
-    @app.get("/{catchall:path}")
-    async def serve_react_app(catchall: str):
-        file_path = os.path.join(frontend_dist, catchall)
-        if os.path.isfile(file_path):
-            return FileResponse(file_path)
-        return FileResponse(os.path.join(frontend_dist, "index.html"))
 class ClickRequest(BaseModel):
     row: int
     col: int

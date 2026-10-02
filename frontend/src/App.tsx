@@ -1,6 +1,7 @@
 import Board from "./components/board"
 import { useEffect, useState } from 'react'
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 function App() {
   const [state, setState] = useState<any>(null);
@@ -11,7 +12,7 @@ function App() {
 		col: number,
 	) {
 		const response = await fetch(
-			"/click",
+			`${API_BASE_URL}/click`,
 			{
 				method: "POST",
 				headers: {
@@ -27,7 +28,7 @@ function App() {
 	}
 
 	function loadInitialState() {
-		fetch("/state")
+		fetch(`${API_BASE_URL}/state`)
 		.then((response) => response.json())
 		.then(setState)
 		.catch(console.error)
@@ -38,7 +39,7 @@ function App() {
 	}, []);
 
 	if (!state) {
-		return <div>Loading ...</div>;
+		return <div>Loading ... {API_BASE_URL}</div>;
 	}
 
 	return (
