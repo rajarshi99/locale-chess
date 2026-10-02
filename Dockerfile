@@ -1,39 +1,40 @@
 # ==========================================
-# Stage 1: Build Frontend (Node.js)
+# Stage 1: Build Frontend (Node.js 22)
 # ==========================================
-FROM node:20-slim AS frontend-builder
+FROM node:22-slim AS frontend-builder
 
 WORKDIR /app/frontend
 
-# Copy dependency configs and install node_modules
+# Copy dependency configs and install package dependencies
 COPY frontend/package*.json ./
 RUN npm install
 
-# Copy frontend source code and build
+# Copy frontend source code and compile Vite build
 COPY frontend/ ./
 RUN npm run build
 
 # ==========================================
-# Stage 2: Serve with FastAPI Backend (Python)
+# Stage 2: Serve with FastAPI Backend (Python 3.12)
 # ==========================================
-FROM python:3.11-slim
+FROM python:3.12-slim
 
-# Install uv package manager
-RUN pip install uv
+# Pin uv version to match your local setup (0.10.8)
+COPY --from=ghcr.io/astral-sh/uv:0.10.8 /uv /uvx /bin/
 
 WORKDIR /app
 
-# Copy python dependency configs and install
+# Copy dependency lockfiles and sync Python virtualenv
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev
 
-# Copy backend code
+# Copy backend source code
 COPY backend /app/backend
 
-# Copy static frontend build output from Stage 1 into backend static directory
+# Copy compiled static frontend output into backend static assets folder
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
+# Expose internal port
 EXPOSE 8000
 
-# Run FastAPI backend using Uvicorn
+# Execute Uvicorn server via uv environment
 CMD ["uv", "run", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
