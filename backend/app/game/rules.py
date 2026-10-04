@@ -19,7 +19,7 @@ def king_moves(coord, state):
         if is_available(nbr_tile, state):
             coords.append(nbr_coord)
 
-    if coord == (2,2): # Eye at King
+    if coord == (3,3): # Eye at King
         my_pieces = "qrbnp"
         if state.turn == "white":
             my_pieces = my_pieces.upper()
