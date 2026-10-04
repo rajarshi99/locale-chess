@@ -6,11 +6,16 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 function App() {
   const [state, setState] = useState<any>(null);
 	const [mode, setMode] = useState<string | null>(null);
+	const [gameId, setGameId] = useState<string | null>(null);
 
 	async function handleSquareClick(
 		row: number,
 		col: number,
+		urlGameId?: string,
 	) {
+		const activeId = urlGameId || gameId;
+		if (!activeId) return;
+
 		const response = await fetch(
 			`${API_BASE_URL}/click`,
 			{
@@ -18,25 +23,98 @@ function App() {
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({ row, col }),
+				body: JSON.stringify({ game_id: activeId, row: row, col: col }),
 			}
 		);
+
+		if (!response.ok) {
+        throw new Error(`Click failed with status ${response.status}`);
+    }
 
 		const scene = await response.json();
 
 		setState(scene);
 	}
 
-	function loadInitialState() {
+	function loadPreviewState() {
 		fetch(`${API_BASE_URL}/state`)
 		.then((response) => response.json())
 		.then(setState)
 		.catch(console.error)
 	}
 
+	function newGame() {
+		fetch(`${API_BASE_URL}/new-game`, {method: "POST"})
+		.then((response) => response.json())
+		.then((data) => {
+			setGameId(data.game_id);
+			setState(data.scene);
+
+			const newUrl = new URL(window.location.href);
+			newUrl.searchParams.set("game", data.game_id);
+			window.history.pushState({}, "", newUrl.toString());
+		})
+		.catch(console.error)
+	}
+
 	useEffect(() => {
-		loadInitialState();
-	}, []);
+			// Read game_id from URL parameter on initial load
+			const params = new URLSearchParams(window.location.search);
+			const urlGameId = params.get("game");
+
+			if (!urlGameId) {
+				loadPreviewState();
+				return;
+			}
+
+			(async () =>{
+				try{
+					setGameId(urlGameId);
+					setMode("otb")
+					const response = await fetch(`${API_BASE_URL}/state?game_id=${urlGameId}`);
+
+					const freshScene = await response.json();
+					setState(freshScene);
+				}
+				catch (err){
+					setMode(null);
+					setGameId(null);
+
+					window.history.pushState({}, "", window.location.pathname);
+					loadPreviewState();
+				}
+			})();
+		}, []);
+
+	useEffect(() => {
+	// Periodic Polling Hook (runs continuously while in an active game)
+  if (!gameId || state?.game_over) return;
+
+  const intervalId = setInterval(async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/state?game_id=${gameId}`);
+
+      if (response.status === 404) {
+        // Handle session drop or expiration
+        setMode(null);
+        setGameId(null);
+        window.history.pushState({}, "", window.location.pathname);
+        loadPreviewState();
+        return;
+      }
+
+      if (response.ok) {
+        const freshScene = await response.json();
+        setState(freshScene);
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+    }
+  }, 1000);
+
+  // Clears timer when mode, gameId, or game_over changes, or component unmounts
+  return () => clearInterval(intervalId);
+}, [gameId, state?.game_over]);
 
 	if (!state) {
 		return <div>Loading ... {API_BASE_URL}</div>;
@@ -94,7 +172,10 @@ function App() {
 					fontSize: "1.2rem",
 					alignSelf: "center",
 				}}
-				onClick={() => setMode("otb")}
+				onClick={() => {
+					setMode("otb");
+					newGame();
+				}}
 			>
 				Over the Board
 			</button>
@@ -106,7 +187,10 @@ function App() {
 					fontSize: "1.2rem",
 					alignSelf: "center",
 				}}
-				onClick={() => setMode("puzzle")}
+				onClick={() => {
+					setMode("puzzle");
+					newGame();
+				}}
 			>
 				Solo Puzzling
 			</button>
@@ -141,7 +225,10 @@ function App() {
 				}}
 				onClick={() => {
 					setMode(null);
-					loadInitialState();
+					setGameId(null);
+
+					window.history.pushState({}, "", window.location.pathname);
+					loadPreviewState();
 				}}
 			>
 				Main Menu
