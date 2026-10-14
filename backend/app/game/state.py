@@ -14,6 +14,9 @@ Symbols:
     k,q,r,b,n,p : black pieces
 """
 
+import pickle
+import base64
+
 from pydantic import validate_call_decorator
 
 from app.game.maps import Maps
@@ -243,20 +246,15 @@ class State:
             elif pot_stalemate:
                 self.game_over = "Game draws by stalemate"
 
-    def to_dict(self):
-        state_dict = {}
-        for key, value in self.__dict__.items():
-            if not callable(value) and not key.startswith("__"):
-                state_dict[key] = value
-        return state_dict
-
-    @classmethod
-    def from_dict(cls, data: dict):
-        inst = cls.__new__(cls)
-        inst.__dict__.update(data)
-        return inst
-
 def get_initial_game_state():
     mp = Maps()
     map_name = random.choice(mp.get_map_names())
     return State(mp.get_map_dict(map_name))
+
+def serialize_state(obj):
+    raw_bytes = pickle.dumps(obj)
+    return base64.b64encode(raw_bytes).decode("utf-8")
+
+def deserialize_state(encoded_str):
+    raw_bytes = base64.b64decode(encoded_str.encode("utf-8"))
+    return pickle.loads(raw_bytes)
