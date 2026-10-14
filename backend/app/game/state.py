@@ -243,6 +243,19 @@ class State:
             elif pot_stalemate:
                 self.game_over = "Game draws by stalemate"
 
+    def to_dict(self):
+        state_dict = {}
+        for key, value in self.__dict__items():
+            if not callable(value) and not key.startswith("__"):
+                state_dict[key] = value
+        return state_dict
+
+    @classmethod
+    def from_dict(cls, data: dict):
+        inst = cls.__new__(cls)
+        inst.__dict__.update(data)
+        return inst
+
 def get_initial_game_state():
     mp = Maps()
     map_name = random.choice(mp.get_map_names())

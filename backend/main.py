@@ -8,7 +8,7 @@ from typing import Optional
 from pydantic import BaseModel
 from supabase import create_client, Client
 
-from app.game.state import get_initial_game_state
+from app.game.state import get_initial_game_state, State
 
 games = {}
 
@@ -71,7 +71,9 @@ def click(req: ClickRequest):
     if state is None:
         res = supabase.table("games").select("state").eq("game_id", req.game_id).execute()
         if res.data and len(res.data) > 0:
-            state = res.data[0]["state"]
+            print(res.data[0]["state"]) # Will see in case of error ?
+            state = State.from_dict(res.data[0]["state"])
+            games[req.game_id] = state
         else:
             raise HTTPException(status_code=404, detail="Game session not found")
     coord = (req.row, req.col)
@@ -84,7 +86,7 @@ def click(req: ClickRequest):
     scene["game_over"] = state.game_over
 
     supabase.table("games").upsert(
-            {"game_id": req.game_id, "state": state},
+            {"game_id": req.game_id, "state": state.to_dict()},
             on_conflict="game_id"
             ).execute()
 
