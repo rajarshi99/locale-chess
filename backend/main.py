@@ -1,3 +1,4 @@
+import os
 import uuid
 
 from fastapi import FastAPI
@@ -5,12 +6,22 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from typing import Optional
 from pydantic import BaseModel
+from supabase import create_client, Client
 
 from app.game.state import get_initial_game_state
 
 games = {}
 
 app = FastAPI()
+
+# Initialize Supabase Client using env vars injected by Vercel Integration
+SUPABASE_URL = os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise RuntimeError("Supabase environment variables are missing.")
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 app.add_middleware(
     CORSMiddleware,
@@ -58,7 +69,11 @@ def new_game():
 def click(req: ClickRequest):
     state = games.get(req.game_id, None)
     if state is None:
-        raise HTTPException(status_code=404, detail="Game session not found")
+        res = supabase.table("games").select("state").eq("game_id", req.game_id).execute()
+        if res.data and len(res.data) > 0:
+            state = res.data[0]["state"]
+        else:
+            raise HTTPException(status_code=404, detail="Game session not found")
     coord = (req.row, req.col)
 
     state.move(coord)
@@ -68,4 +83,10 @@ def click(req: ClickRequest):
             ]
     scene["game_over"] = state.game_over
 
+    supabase.table("games").upsert(
+            {"game_id": req.game_id, "state": state},
+            on_conflict="game_id"
+            ).execute()
+
     return scene
+
