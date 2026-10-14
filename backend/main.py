@@ -69,7 +69,7 @@ def new_game():
 def click(req: ClickRequest):
     state = games.get(req.game_id, None)
     if state is None:
-        res = supabase.table("games").select("state").eq("game_id", req.game_id).execute()
+        res = supabase.table("games").select("state").eq("id", req.game_id).execute()
         print(len(res.data))
         if res.data and len(res.data) > 0:
             state = deserialize_state(res.data[0]["state"])
@@ -86,8 +86,7 @@ def click(req: ClickRequest):
     scene["game_over"] = state.game_over
 
     supabase.table("games").upsert(
-            {"game_id": req.game_id, "state": serialize_state(state)},
-            on_conflict="game_id"
+            {"id": req.game_id, "state": serialize_state(state)},
             ).execute()
 
     return scene
