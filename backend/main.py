@@ -62,12 +62,7 @@ def get_state(game_id: Optional[str] = None):
     if game_id:
         state = fetch_game_state(game_id)
         if state:
-            scene = state.get_scene()
-            scene["highlighted"] = [
-                    {"row":r, "col":c} for (r,c) in state.moves
-                    ]
-            scene["game_over"] = state.game_over
-            return scene
+            return state.get_scene()
     state = get_initial_game_state()
     return state.get_scene()
 
@@ -91,11 +86,6 @@ def click(req: ClickRequest):
 
     state.move(coord)
     scene = state.get_scene()
-    scene["highlighted"] = [
-            {"row":r, "col":c} for (r,c) in state.moves
-            ]
-    scene["game_over"] = state.game_over
-
     save_game_state(req.game_id, state)
     return scene
 

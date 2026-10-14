@@ -126,9 +126,13 @@ class State:
                 "turn": self.turn,
                 "center_square": self.eye_tile.color,
                 "pieces": [
-                        { "type": piece_info_dict[self.tiles[t_id].piece], "row": r, "col": c }
-                        for (r,c), t_id in self.scene.items()
-                    ]
+                    { "type": piece_info_dict[self.tiles[t_id].piece], "row": r, "col": c }
+                    for (r,c), t_id in self.scene.items()
+                    ],
+                "highlighted": [
+                    {"row":r, "col":c} for (r,c) in self.moves
+                    ],
+                "game_over": self.game_over
                 }
 
     def get_tile(self, coord):
