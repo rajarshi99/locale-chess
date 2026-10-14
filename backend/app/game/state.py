@@ -245,7 +245,7 @@ class State:
 
     def to_dict(self):
         state_dict = {}
-        for key, value in self.__dict__items():
+        for key, value in self.__dict__.items():
             if not callable(value) and not key.startswith("__"):
                 state_dict[key] = value
         return state_dict
