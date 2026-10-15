@@ -105,7 +105,6 @@ class State:
         self.scene = {}
         def add2list(coord, tile_id, n):
             if n < 1:
-                print("Num items", len(list(self.scene.items())))
                 return
 
             if self.turn == "black":

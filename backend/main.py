@@ -16,10 +16,16 @@ app = FastAPI()
 SUPABASE_URL = os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise RuntimeError("Supabase environment variables are missing.")
+use_supabase = False
+supabase: Client | None = None
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+if SUPABASE_URL and SUPABASE_KEY:
+    try:
+        supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+        use_supabase = True
+    except:
+        use_supabase = False
+        print("Failed to load supabase")
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,7 +49,7 @@ games = {}
 
 def fetch_game_state(game_id):
     state = games.get(game_id, None)
-    if state is None:
+    if state is None and use_supabase:
         res = supabase.table("games").select("state").eq("id", game_id).execute()
         print(len(res.data))
         if res.data and len(res.data) > 0:
@@ -53,9 +59,10 @@ def fetch_game_state(game_id):
 
 def save_game_state(game_id, state):
     games[game_id] = state
-    supabase.table("games").upsert(
-            {"id": game_id, "state": serialize_state(state)}
-            ).execute()
+    if use_supabase:
+        supabase.table("games").upsert(
+                {"id": game_id, "state": serialize_state(state)}
+                ).execute()
         
 @app.get("/state")
 def get_state(game_id: Optional[str] = None):
