@@ -48,21 +48,21 @@ class ClickRequest(BaseModel):
 games = {}
 
 def fetch_game_state(game_id):
-    state = games.get(game_id, None)
-    if state is None and use_supabase:
+    if use_supabase:
         res = supabase.table("games").select("state").eq("id", game_id).execute()
-        print(len(res.data))
         if res.data and len(res.data) > 0:
-            state = deserialize_state(res.data[0]["state"])
-            games[game_id] = state
-    return state
+            return deserialize_state(res.data[0]["state"])
+        else:
+            return None
+    return games.get(game_id, None)
 
 def save_game_state(game_id, state):
-    games[game_id] = state
     if use_supabase:
         supabase.table("games").upsert(
                 {"id": game_id, "state": serialize_state(state)}
                 ).execute()
+    else:
+        games[game_id] = state
         
 @app.get("/state")
 def get_state(game_id: Optional[str] = None):
