@@ -14,11 +14,7 @@ Symbols:
     k,q,r,b,n,p : black pieces
 """
 
-import pickle
-import base64
-
-from pydantic import validate_call_decorator
-
+from dataclasses import asdict
 from app.game.maps import Maps
 
 from app.game.models import Tile
@@ -48,54 +44,22 @@ piece_info_dict = {
         }
 
 class State:
-    def __init__(self, map_dict):
-        self.game_over = False
-        self.color_list = ["black", "white"]
-        self.turn = self.color_list[1]
-        self.moves = []
-        self.captured = []
-        self.last_capture_tile_id = None
+    def __init__(self, state_dict):
+        self.game_over = state_dict.get("game_over", False)
+        self.turn = state_dict.get("turn", "white")
+        self.moves = state_dict.get("moves", [])
+        self.captured = state_dict.get("captured", [])
+        self.last_capture_tile_id = state_dict.get("last_capture_tile_id", None)
+        self.en_pass_route = state_dict.get("en_pass_route", None)
+        self.moved_pawn_tile_ids = set(state_dict.get("moved_pawn_tile_ids", []))
 
-        self.moved_pawn_tile_ids = set()
-        self.en_pass_route = None
+        tiles = state_dict.get("tiles", [])
+        self.tiles = [ Tile(**tile) if isinstance(tile, dict) else tile
+                      for tile in tiles ]
 
-        patches = map_dict["patches"]
-        inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
-
-        if len(patches) == 1 and inter_patch_edge_list is None:
-            self.tiles = self.get_tile_graph_from_patch(patches[0])
-        else:
-            print("Makeshift geometry loaded")
-            self.tiles = self.get_tile_graph_from_patch(patches[0])
-
-        self.eye_ids = {}
-        for tile_id, tile in enumerate(self.tiles):
-            if tile.piece == "q":
-                self.eye_ids["black"] = tile_id
-            elif tile.piece == "Q":
-                self.eye_ids["white"] = tile_id
+        self.eye_ids = state_dict["eye_ids"]
 
         self.update_scene()
-
-    def get_tile_graph_from_patch(self, patch):
-        tiles = []
-
-        coord2tile_id = {}
-        for i,row in enumerate(patch):
-            for j,col in enumerate(row):
-                if col == ".":
-                    continue
-                coord2tile_id[(i,j)] = len(tiles)
-                tile = Tile(col, self.color_list[(i+j)%2], [-1]*8, i, j)
-                tiles.append(tile)
-
-        for (i,j), title_id in coord2tile_id.items():
-            for d,(dr,dc) in enumerate(directions):
-                nbr_coords = (i+dr,j+dc)
-                if nbr_coords in coord2tile_id:
-                    tiles[title_id].neigh[d] = coord2tile_id[nbr_coords]
-
-        return tiles
 
     def update_scene(self):
         nhops = 4
@@ -173,8 +137,8 @@ class State:
         tile1 = self.tiles[tile1_id]
         tile2 = self.tiles[tile2_id]
 
-        opp_color = self.color_list[0] if self.turn == self.color_list[1] \
-                else self.color_list[1]
+        opp_color = "white" if self.turn == "black" \
+                else "black"
         if tile2.piece != "#":
             pieces = "kqrbnp"
             if self.turn == "white":
@@ -249,15 +213,65 @@ class State:
             elif pot_stalemate:
                 self.game_over = "Game draws by stalemate"
 
+    def get_as_dict(self):
+        return {
+                "turn": self.turn,
+                "moves": self.moves,
+                "captured": self.captured,
+                "last_capture_tile_id": self.last_capture_tile_id,
+                "en_pass_route": self.en_pass_route,
+                "moved_pawn_tile_ids": list(self.moved_pawn_tile_ids),
+                "tiles": [asdict(tile) for tile in self.tiles],
+                "eye_ids": self.eye_ids,
+                }
+
+
+def get_tile_graph_from_patch(patch):
+    tiles = []
+    color_list = ["black", "white"]
+
+    coord2tile_id = {}
+    for i,row in enumerate(patch):
+        for j,col in enumerate(row):
+            if col == ".":
+                continue
+            coord2tile_id[(i,j)] = len(tiles)
+            tile = Tile(col, color_list[(i+j)%2], [-1]*8, i, j)
+            tiles.append(tile)
+
+    for (i,j), title_id in coord2tile_id.items():
+        for d,(dr,dc) in enumerate(directions):
+            nbr_coords = (i+dr,j+dc)
+            if nbr_coords in coord2tile_id:
+                tiles[title_id].neigh[d] = coord2tile_id[nbr_coords]
+
+    return tiles
+
 def get_initial_game_state():
     mp = Maps()
     map_name = random.choice(mp.get_map_names())
-    return State(mp.get_map_dict(map_name))
+    map_dict = mp.get_map_dict(map_name)
 
-def serialize_state(obj):
-    raw_bytes = pickle.dumps(obj)
-    return base64.b64encode(raw_bytes).decode("utf-8")
+    patches = map_dict["patches"]
+    inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
 
-def deserialize_state(encoded_str):
-    raw_bytes = base64.b64decode(encoded_str.encode("utf-8"))
-    return pickle.loads(raw_bytes)
+    if len(patches) == 1 and inter_patch_edge_list is None:
+        tiles = get_tile_graph_from_patch(patches[0])
+    else:
+        print("Makeshift geometry loaded")
+        tiles = get_tile_graph_from_patch(patches[0])
+
+    eye_ids = {}
+    for tile_id, tile in enumerate(tiles):
+        if tile.piece == "q":
+            eye_ids["black"] = tile_id
+        elif tile.piece == "Q":
+            eye_ids["white"] = tile_id
+
+    state_dict = {
+            "tiles": tiles,
+            "eye_ids": eye_ids,
+            }
+
+    return State(state_dict)
+

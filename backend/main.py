@@ -8,7 +8,7 @@ from typing import Optional
 from pydantic import BaseModel
 from supabase import create_client, Client
 
-from app.game.state import get_initial_game_state, serialize_state, deserialize_state
+from app.game.state import get_initial_game_state, State
 
 app = FastAPI()
 
@@ -51,7 +51,7 @@ def fetch_game_state(game_id):
     if use_supabase:
         res = supabase.table("games").select("state").eq("id", game_id).execute()
         if res.data and len(res.data) > 0:
-            return deserialize_state(res.data[0]["state"])
+            return State(res.data[0]["state"])
         else:
             return None
     return games.get(game_id, None)
@@ -59,7 +59,7 @@ def fetch_game_state(game_id):
 def save_game_state(game_id, state):
     if use_supabase:
         supabase.table("games").upsert(
-                {"id": game_id, "state": serialize_state(state)}
+                {"id": game_id, "state": state.get_as_dict()}
                 ).execute()
     else:
         games[game_id] = state
