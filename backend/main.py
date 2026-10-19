@@ -52,7 +52,6 @@ def fetch_game_state(game_id):
         res = supabase.table("games").select("state").eq("id", game_id).execute()
         if res.data and len(res.data) > 0:
             state_dict = res.data[0]["state"]
-            print(type(state_dict)) # Testing
             return State(state_dict)
         else:
             return None

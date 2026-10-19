@@ -47,7 +47,7 @@ class State:
     def __init__(self, state_dict):
         self.game_over = state_dict.get("game_over", False)
         self.turn = state_dict.get("turn", "white")
-        self.moves = state_dict.get("moves", [])
+        self.moves = [tuple(coord) for coord in state_dict.get("moves", [])]
         self.captured = state_dict.get("captured", [])
         self.last_capture_tile_id = state_dict.get("last_capture_tile_id", None)
         self.en_pass_route = state_dict.get("en_pass_route", None)
