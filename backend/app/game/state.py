@@ -215,6 +215,7 @@ class State:
 
     def get_as_dict(self):
         return {
+                "game_over": self.game_over,
                 "turn": self.turn,
                 "moves": self.moves,
                 "captured": self.captured,
