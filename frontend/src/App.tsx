@@ -1,4 +1,5 @@
 import Board from "./components/board"
+import Menu from "./components/menu"
 import { useEffect, useState } from 'react'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -136,8 +137,8 @@ function App() {
 		<div
 		style={{
 			position: "relative",
-			width: "560px",
-			height: "560px",
+			width: "min(95vw, 560px)",
+			aspectRatio: "1",
 		}}
 		>
 
@@ -149,92 +150,44 @@ function App() {
 		/>
 
 		{mode === null && (
-			<div
-			style={{
-				position: "absolute",
-				inset: 0,
+			<Menu
+				items={[
+					"Over the Board",
+					"Solo Puzzling",
+				]}
+				onSelect={(index) => {
+					switch (index) {
+						case 0:
+							setMode("otb");
+							newGame();
+							break;
 
-				display: "flex",
-				flexDirection: "column",
-				justifyContent: "center",
-				alignItems: "stretch",
-				gap: "1rem",
-
-				backgroundColor: "rgba(255,255,255,0.3)",
-				backdropFilter: "blur(4px)",
-			}}
-			>
-
-			<button
-				style={{
-					width: "90%",
-					padding: "1rem",
-					fontSize: "1.2rem",
-					alignSelf: "center",
+						case 1:
+							setMode("puzzle");
+							newGame();
+							break;
+					}
 				}}
-				onClick={() => {
-					setMode("otb");
-					newGame();
-				}}
-			>
-				Over the Board
-			</button>
-
-			<button
-				style={{
-					width: "90%",
-					padding: "1rem",
-					fontSize: "1.2rem",
-					alignSelf: "center",
-				}}
-				onClick={() => {
-					setMode("puzzle");
-					newGame();
-				}}
-			>
-				Solo Puzzling
-			</button>
-			</div>
+			/>
 		)}
 
 		{state.game_over && (
-			<div
-			style={{
-				position: "absolute",
-				inset: 0,
+			<Menu
+				items={[
+					state.game_over,
+				]}
+				onSelect={(index) => {
+					switch (index) {
+						case 0:
+							setMode(null);
+							setGameId(null);
 
-				display: "flex",
-				flexDirection: "column",
-				justifyContent: "center",
-				alignItems: "stretch",
-				gap: "1rem",
-
-				backgroundColor: "rgba(255,255,255,0.3)",
-				backdropFilter: "blur(4px)",
-			}}
-			>
-
-			<h2> {state.game_over} </h2>
-
-			<button
-				style={{
-					width: "90%",
-					padding: "1rem",
-					fontSize: "1.2rem",
-					alignSelf: "center",
+							window.history.pushState({}, "", window.location.pathname);
+							loadPreviewState();
+							break;
+					}
 				}}
-				onClick={() => {
-					setMode(null);
-					setGameId(null);
-
-					window.history.pushState({}, "", window.location.pathname);
-					loadPreviewState();
-				}}
-			>
-				Main Menu
-			</button>
-
-			</div>
+			/>
 		)}
 
 		</div></div>
