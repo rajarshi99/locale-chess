@@ -27,8 +27,9 @@ export default function Board(
   return (
     <div
       style={{
+				width: "min(95vw, 560px)",
         display: "grid",
-        gridTemplateColumns: `repeat(${cols}, 80px)`,
+        gridTemplateColumns: `repeat(${cols}, 1fr)`,
         gap: 0,
       }}
     >
@@ -52,16 +53,17 @@ export default function Board(
             key={`${row}-${col}`}
 						onClick={() => onSquareClick(row, col)}
             style={{
-              width: "80px",
-              height: "80px",
-              // border: "1px solid black", // Looks better without borders
+              width: "100%",
+              aspectRatio: "1",
 							boxShadow: isHighlighted ? "0 0 0 4px red inset" : "none",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: hasTile
-								? (tileColor === "white" ? "#f0d9b5" : "#b58863")
-								: "transparent",
+              backgroundColor: (row === 3 && col === 3)
+								? "#147fb4"
+								: hasTile
+									? (tileColor === "white" ? "#f0d9b5" : "#b58863")
+									: "transparent",
               fontSize: "32px",
 							cursor: "pointer",
             }}
