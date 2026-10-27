@@ -55,7 +55,9 @@ export default function Board(
             style={{
               width: "100%",
               aspectRatio: "1",
-							boxShadow: isHighlighted ? "0 0 0 4px red inset" : "none",
+							// boxShadow: isHighlighted ? "0 0 2px 4px red inset" : "none",
+							outline: isHighlighted ? "4px solid red" : "none",
+							outlineOffset: "-6px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
