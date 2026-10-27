@@ -18,16 +18,6 @@ def king_moves(coord, state):
         nbr_tile = state.get_tile(nbr_coord)
         if is_available(nbr_tile, state):
             coords.append(nbr_coord)
-
-    if coord == (3,3): # Eye at King
-        my_pieces = "qrbnp"
-        if state.turn == "white":
-            my_pieces = my_pieces.upper()
-        for c in state.scene:
-            tile = state.get_tile(c)
-            if tile.piece in my_pieces:
-                coords.append(c)
-
     return coords
 
 def queen_moves(coord, state):
@@ -130,18 +120,28 @@ def raw_moves(coord, state):
     if state.turn == "black" and tile.piece.isupper():
         return []
 
+    eye_moves = []
+    if coord == (state.nhops-1,state.nhops-1): # Eye
+        my_pieces = "kqrbnp"
+        if state.turn == "white":
+            my_pieces = my_pieces.upper()
+        for coord2 in state.scene:
+            tile2 = state.get_tile(coord2)
+            if tile2.piece in my_pieces:
+                eye_moves.append(coord2)
+
     if tile.piece.lower() == "k":
-        return king_moves(coord, state)
+        return king_moves(coord, state) + eye_moves
     elif tile.piece.lower() == "q":
-        return queen_moves(coord, state)
+        return queen_moves(coord, state) + eye_moves
     elif tile.piece.lower() == "r":
-        return rook_moves(coord, state)
+        return rook_moves(coord, state) + eye_moves
     elif tile.piece.lower() == "b":
-        return bishop_moves(coord, state)
+        return bishop_moves(coord, state) + eye_moves
     elif tile.piece.lower() == "n":
-        return knight_moves(coord, state)
+        return knight_moves(coord, state) + eye_moves
     elif tile.piece.lower() == "p":
-        return pawn_moves(coord, state)
+        return pawn_moves(coord, state) + eye_moves
     return []
 
 def is_check(state, king_color):

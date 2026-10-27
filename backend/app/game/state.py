@@ -45,6 +45,8 @@ piece_info_dict = {
 
 class State:
     def __init__(self, state_dict):
+        self.nhops = 4
+
         self.game_over = state_dict.get("game_over", False)
         self.turn = state_dict.get("turn", "white")
         self.moves = [tuple(coord) for coord in state_dict.get("moves", [])]
@@ -62,7 +64,6 @@ class State:
         self.update_scene()
 
     def update_scene(self):
-        nhops = 4
         eye_tile_id = self.eye_ids[self.turn]
         self.eye_tile = self.tiles[eye_tile_id]
 
@@ -72,7 +73,7 @@ class State:
                 return
 
             if self.turn == "black":
-                self.scene[(2*nhops-coord[0]-2, 2*nhops-coord[1]-2)] = tile_id
+                self.scene[(2*self.nhops-coord[0]-2, 2*self.nhops-coord[1]-2)] = tile_id
             else:
                 self.scene[coord] = tile_id
 
@@ -82,7 +83,7 @@ class State:
                     coord_nbr = (coord[0]+dr,coord[1]+dc)
                     add2list(coord_nbr, tile_nbr_id, n-1)
 
-        add2list((nhops-1,nhops-1), eye_tile_id, nhops)
+        add2list((self.nhops-1,self.nhops-1), eye_tile_id, self.nhops)
 
     def get_scene(self):
         return {
