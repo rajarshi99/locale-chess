@@ -13,16 +13,21 @@ type Highlighted = {
 
 type BoardProps = {
   pieces: Piece[];
-	highlighted: Highlighted[];
+	eye_moves: Highlighted[];
+	normal_moves: Highlighted[];
 	centerSquare: string;
 	onSquareClick: (row: number, col: number) => void;
 };
 
 export default function Board(
-	{ pieces, highlighted, centerSquare, onSquareClick }: BoardProps
+	{ pieces, eye_moves, normal_moves, centerSquare, onSquareClick }: BoardProps
 	) {
   const rows = 7;
   const cols = 7;
+
+	const eye_color = "#147fb4";
+	const white_color = "#f0d9b5";
+	const black_color = "#b58863";
 
   return (
     <div
@@ -41,9 +46,13 @@ export default function Board(
           (p) => p.row === row && p.col === col,
         );
 				const hasTile = piece !== undefined;
-				const isHighlighted = highlighted.some(
+				const isEyeMove = eye_moves.some(
 					(h) => h.row === row && h.col === col
 				);
+				const isNormalMove = normal_moves.some(
+					(h) => h.row === row && h.col === col
+				);
+				const outlineColor = isEyeMove ? eye_color : isNormalMove ? "red" : undefined;
 				const parity = (row + col) % 2;
 				const tileColor = centerSquare === "black" ?
 					(parity === 0 ? "black" : "white") : (parity === 0 ? "white" : "black");
@@ -55,16 +64,15 @@ export default function Board(
             style={{
               width: "100%",
               aspectRatio: "1",
-							// boxShadow: isHighlighted ? "0 0 2px 4px red inset" : "none",
-							outline: isHighlighted ? "4px solid red" : "none",
+							outline: outlineColor ? `4px solid ${outlineColor}` : "none",
 							outlineOffset: "-6px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: (row === 3 && col === 3)
-								? "#147fb4"
+								? eye_color
 								: hasTile
-									? (tileColor === "white" ? "#f0d9b5" : "#b58863")
+									? (tileColor === "white" ? white_color : black_color)
 									: "transparent",
               fontSize: "32px",
 							cursor: "pointer",

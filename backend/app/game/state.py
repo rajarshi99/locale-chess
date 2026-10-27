@@ -86,6 +86,19 @@ class State:
         add2list((self.nhops-1,self.nhops-1), eye_tile_id, self.nhops)
 
     def get_scene(self):
+        eye_moves = []
+        normal_moves = []
+
+        for coord in self.moves[1:]:
+            p1 = self.get_tile(self.moves[0]).piece
+            p2 = self.get_tile(coord).piece
+            if p2 == "#":
+                normal_moves.append(coord)
+            elif (p1+p2).isupper() or (p1+p2).islower():
+                eye_moves.append(coord)
+            else:
+                normal_moves.append(coord)
+
         return {
                 "turn": self.turn,
                 "center_square": self.eye_tile.color,
@@ -93,9 +106,8 @@ class State:
                     { "type": piece_info_dict[self.tiles[t_id].piece], "row": r, "col": c }
                     for (r,c), t_id in self.scene.items()
                     ],
-                "highlighted": [
-                    {"row":r, "col":c} for (r,c) in self.moves
-                    ],
+                "eye_moves": [ {"row":r, "col":c} for (r,c) in eye_moves ],
+                "normal_moves": [ {"row":r, "col":c} for (r,c) in normal_moves ],
                 "game_over": self.game_over
                 }
 

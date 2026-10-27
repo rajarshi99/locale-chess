@@ -144,7 +144,8 @@ function App() {
 
 		<Board
 		pieces={state.pieces}
-		highlighted={state.highlighted ?? []}
+		eye_moves={state.eye_moves ?? []}
+		normal_moves={state.normal_moves ?? []}
 		centerSquare={state.center_square}
 		onSquareClick={handleSquareClick}
 		/>
