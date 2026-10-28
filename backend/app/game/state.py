@@ -240,40 +240,11 @@ class State:
                 }
 
 
-def get_tile_graph_from_patch(patch):
-    tiles = []
-    color_list = ["black", "white"]
-
-    coord2tile_id = {}
-    for i,row in enumerate(patch):
-        for j,col in enumerate(row):
-            if col == ".":
-                continue
-            coord2tile_id[(i,j)] = len(tiles)
-            tile = Tile(col, color_list[(i+j)%2], [-1]*8, i, j)
-            tiles.append(tile)
-
-    for (i,j), title_id in coord2tile_id.items():
-        for d,(dr,dc) in enumerate(directions):
-            nbr_coords = (i+dr,j+dc)
-            if nbr_coords in coord2tile_id:
-                tiles[title_id].neigh[d] = coord2tile_id[nbr_coords]
-
-    return tiles
-
 def get_initial_game_state():
     mp = Maps()
-    map_name = random.choice(mp.get_map_names())
-    map_dict = mp.get_map_dict(map_name)
-
-    patches = map_dict["patches"]
-    inter_patch_edge_list = map_dict.get("inter_patch_edge_list", None)
-
-    if len(patches) == 1 and inter_patch_edge_list is None:
-        tiles = get_tile_graph_from_patch(patches[0])
-    else:
-        print("Makeshift geometry loaded")
-        tiles = get_tile_graph_from_patch(patches[0])
+    recipe = random.choice(mp.recipes)
+    print(recipe)
+    tiles = mp.get_tile_graph(recipe)
 
     eye_ids = {}
     for tile_id, tile in enumerate(tiles):
