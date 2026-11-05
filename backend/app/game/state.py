@@ -216,6 +216,7 @@ class State:
                     if not is_check(state, self.turn):
                         pot_stalemate = False
                         break
+
             self.moves = []
 
             if pot_checkmate and pot_stalemate:
@@ -243,7 +244,6 @@ class State:
 def get_initial_game_state():
     mp = Maps()
     recipe = random.choice(mp.recipes)
-    print(recipe)
     tiles = mp.get_tile_graph(recipe)
 
     eye_ids = {}

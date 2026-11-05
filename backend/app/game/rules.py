@@ -126,6 +126,8 @@ def raw_moves(coord, state):
         if state.turn == "white":
             my_pieces = my_pieces.upper()
         for coord2 in state.scene:
+            if coord == coord2:
+                continue # eye cant move to self
             tile2 = state.get_tile(coord2)
             if tile2.piece in my_pieces:
                 eye_moves.append(coord2)
