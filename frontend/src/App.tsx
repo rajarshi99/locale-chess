@@ -155,6 +155,7 @@ function App() {
 				items={[
 					"Over the Board",
 					"Solo Puzzling",
+					"Open Rules",
 				]}
 				onSelect={(index) => {
 					switch (index) {
@@ -166,6 +167,10 @@ function App() {
 						case 1:
 							setMode("puzzle");
 							newGame();
+							break;
+
+						case 2:
+							window.open('/rules.html', '_blank', 'noopener,noreferrer');
 							break;
 					}
 				}}
