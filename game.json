@@ -1,0 +1,17 @@
+{
+	"sdk": 2,
+	"id": "locale-chess",
+	"name": "Locale",
+	"blurb": "Chess where you only see the 7×7 around the piece holding the eye.",
+	"kind": "shared",
+	"seats": { "min": 1, "max": 8 },
+	"bots": false,
+	"entry": "index.html",
+	"license": "MIT",
+	"author": "rajarshi99",
+	"repo": "https://github.com/rajarshi99/locale-chess",
+	"app": {
+		"build": { "dir": "frontend", "run": "npm ci && npm run build", "out": "frontend/dist" },
+		"server": { "python": "backend", "asgi": "main:app" }
+	}
+}
