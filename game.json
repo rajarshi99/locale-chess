@@ -7,6 +7,7 @@
 	"seats": { "min": 1, "max": 8 },
 	"bots": false,
 	"tags": ["strategy", "chess"],
+	"preview": "preview.gif",
 	"entry": "index.html",
 	"license": "MIT",
 	"author": "rajarshi99",
