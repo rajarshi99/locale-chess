@@ -6,6 +6,7 @@
 	"kind": "shared",
 	"seats": { "min": 1, "max": 8 },
 	"bots": false,
+	"tags": ["strategy", "chess"],
 	"entry": "index.html",
 	"license": "MIT",
 	"author": "rajarshi99",
