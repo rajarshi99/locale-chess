@@ -1,7 +1,8 @@
 import os
+import secrets
 import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from typing import Optional
@@ -44,6 +45,15 @@ class ClickRequest(BaseModel):
     game_id: str
     row: int
     col: int
+    token: Optional[str] = None
+
+class JoinRequest(BaseModel):
+    game_id: str
+    token: Optional[str] = None
+
+class NewGameRequest(BaseModel):
+    # Solo puzzling: the creator plays both colours.
+    solo: bool = False
 
 games = {}
 
@@ -74,15 +84,43 @@ def get_state(game_id: Optional[str] = None):
     state = get_initial_game_state()
     return state.get_scene()
 
+def colors_of(state, token):
+    return [color for color, seat in state.seats.items() if token and seat == token]
+
 @app.post("/new-game")
-def new_game():
+def new_game(req: Optional[NewGameRequest] = None):
     game_id = str(uuid.uuid4())
     state = get_initial_game_state()
+    # The creator holds white; black is claimed by the next device to join.
+    token = secrets.token_urlsafe(16)
+    state.seats = {"white": token, "black": token if req and req.solo else None}
     save_game_state(game_id, state)
     return {
             "game_id": game_id,
             "scene": state.get_scene(),
+            "token": token,
+            "colors": colors_of(state, token),
     }
+
+@app.post("/join")
+def join(req: JoinRequest):
+    state = fetch_game_state(req.game_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="No such game")
+
+    colors = colors_of(state, req.token)
+    if colors:
+        return {"token": req.token, "colors": colors}
+
+    for color in ("white", "black"):
+        if state.seats.get(color) is None:
+            token = secrets.token_urlsafe(16)
+            state.seats[color] = token
+            save_game_state(req.game_id, state)
+            return {"token": token, "colors": [color]}
+
+    # Both seats are taken: watch.
+    return {"token": None, "colors": []}
 
 @app.post("/click")
 def click(req: ClickRequest):
@@ -91,6 +129,10 @@ def click(req: ClickRequest):
     if state is None:
         print("Stuck?")
         return {}
+
+    seat = state.seats.get(state.turn)
+    if seat is not None and seat != req.token:
+        raise HTTPException(status_code=403, detail=f"It is {state.turn}'s move")
 
     state.move(coord)
     scene = state.get_scene()

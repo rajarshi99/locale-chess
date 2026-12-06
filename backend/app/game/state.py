@@ -61,6 +61,10 @@ class State:
 
         self.eye_ids = state_dict["eye_ids"]
 
+        # Who may move each colour: a private token per device, or None
+        # while the seat is unclaimed (anyone may move it: one shared screen).
+        self.seats = state_dict.get("seats", {"white": None, "black": None})
+
         self.update_scene()
 
     def update_scene(self):
@@ -238,6 +242,7 @@ class State:
                 "moved_pawn_tile_ids": list(self.moved_pawn_tile_ids),
                 "tiles": [asdict(tile) for tile in self.tiles],
                 "eye_ids": self.eye_ids,
+                "seats": self.seats,
                 }
 
 

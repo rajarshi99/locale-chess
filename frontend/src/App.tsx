@@ -4,10 +4,43 @@ import { useEffect, useState } from 'react'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
+// This device's seat token per game. localStorage keeps it across reloads;
+// where it is unavailable (a sandboxed frame), it lives for the page.
+const memoryTokens: Record<string, string> = {};
+
+function readToken(id: string): string | null {
+	try {
+		const token = localStorage.getItem(`locale-token:${id}`);
+		if (token) return token;
+	} catch {}
+	return memoryTokens[id] ?? null;
+}
+
+function writeToken(id: string, token: string) {
+	memoryTokens[id] = token;
+	try {
+		localStorage.setItem(`locale-token:${id}`, token);
+	} catch {}
+}
+
 function App() {
   const [state, setState] = useState<any>(null);
 	const [mode, setMode] = useState<string | null>(null);
 	const [gameId, setGameId] = useState<string | null>(null);
+	// The colours this device may move: one, both (solo or one screen), or none (watching).
+	const [colors, setColors] = useState<string[] | null>(null);
+
+	async function join(id: string) {
+		const response = await fetch(`${API_BASE_URL}/join`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ game_id: id, token: readToken(id) }),
+		});
+		if (!response.ok) return;
+		const data = await response.json();
+		if (data.token) writeToken(id, data.token);
+		setColors(data.colors);
+	}
 
 	async function handleSquareClick(
 		row: number,
@@ -24,9 +57,12 @@ function App() {
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({ game_id: activeId, row: row, col: col }),
+				body: JSON.stringify({ game_id: activeId, row: row, col: col, token: readToken(activeId) }),
 			}
 		);
+
+		// Not this device's move.
+		if (response.status === 403) return;
 
 		if (!response.ok) {
         throw new Error(`Click failed with status ${response.status}`);
@@ -44,10 +80,16 @@ function App() {
 		.catch(console.error)
 	}
 
-	function newGame() {
-		fetch(`${API_BASE_URL}/new-game`, {method: "POST"})
+	function newGame(solo = false) {
+		fetch(`${API_BASE_URL}/new-game`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ solo }),
+		})
 		.then((response) => response.json())
 		.then((data) => {
+			writeToken(data.game_id, data.token);
+			setColors(data.colors);
 			setGameId(data.game_id);
 			setState(data.scene);
 
@@ -76,6 +118,7 @@ function App() {
 
 					const freshScene = await response.json();
 					setState(freshScene);
+					await join(urlGameId);
 				}
 				catch (err){
 					setMode(null);
@@ -134,6 +177,16 @@ function App() {
 
 		 <h1> Locale </h1>
 
+		{gameId && colors && (
+			<p>
+				{colors.length === 2
+					? "You play both sides"
+					: colors.length === 1
+						? `You play ${colors[0] === "white" ? "White" : "Black"}${colors[0] === state.turn ? " — your move" : ""}`
+						: "Watching"}
+			</p>
+		)}
+
 		<div
 		style={{
 			position: "relative",
@@ -166,7 +219,7 @@ function App() {
 
 						case 1:
 							setMode("puzzle");
-							newGame();
+							newGame(true);
 							break;
 
 						case 2:
@@ -187,6 +240,7 @@ function App() {
 						case 0:
 							setMode(null);
 							setGameId(null);
+							setColors(null);
 
 							window.history.pushState({}, "", window.location.pathname);
 							loadPreviewState();
