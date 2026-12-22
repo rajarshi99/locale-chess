@@ -22,6 +22,8 @@ castling is not allowed and the pawns do not get promoted.
 My goal is that,
 if you play chess this variant should feel like chess on shrooms.
 
+[Play locale, hosted at Arcade Games by Lokesh Mohanty.](https://www.lokeshmohanty.in/games/?page=games&tab=all&q=locale)
+
 ## Documentation
 
 - [Rulebook](docs/rules.md)
